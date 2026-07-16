@@ -62,8 +62,6 @@ ZoyLuo Map 是面向 Minecraft Java Edition 1.21.3 的早期 Alpha 纯客户端 
 
 ![ZoyLuo Map coordinates, waypoint groups, entity radar filters, and Fair Play feature visual / ZoyLuo Map 坐标、路径点分组、实体雷达筛选与公平模式功能视觉图](media/zoyluo-map-waypoints-radar-bilingual.webp)
 
-*图库图片是基于当前 Alpha 实现的功能视觉图，并非未经处理的游戏实机截图。 / The gallery images are feature visuals based on the current Alpha implementation, not unedited in-game screenshots.*
-
 ## 安装
 
 ### 环境要求
@@ -107,21 +105,6 @@ ZoyLuo Map 是面向 Minecraft Java Edition 1.21.3 的早期 Alpha 纯客户端 
 - 洞穴视图使用 Minecraft 客户端已经接收的区块数据。即使玩家没有亲自走过所有空间，它仍可能显示这些已接收区块内的地下空间。
 - 跨维度、公平模式开启、断线、坐标无效，或实时原版命令树未提供可执行 `/tp` 路径时，坐标传送都会被禁用。
 - 如果服务器规则禁止雷达或洞穴地图，请在进入前启用公平模式。
-
-## 兼容性与已知限制
-
-| 范围 | 0.1.0 Alpha 状态 |
-| --- | --- |
-| Minecraft | 仅面向 Java Edition `1.21.3` |
-| Windows 与 macOS | 目标平台；完整真实硬件矩阵尚未验证 |
-| Linux | 本版本不支持且未验证 |
-| 多人服务器 | 按纯客户端方式设计；真实服务器测试矩阵尚未完成 |
-| Sodium / Iris | 期望兼容；尚未验证或对外宣称 |
-| Mod Menu | 可选编译期集成；安装/缺失运行矩阵尚未完成 |
-| 独立服务端 | 按设计服务器无需安装；smoke 验证尚未完成 |
-| 性能 | 已实现有界架构；大规模已探索世界基准尚未完成 |
-
-此 Alpha 不包含路线导航、地图导出、服务器共享路径点、区域认领、多套视觉主题或复杂皮肤，也不对任何其他地图 Mod 作即插即用兼容承诺。
 
 ## 常见问题
 

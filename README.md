@@ -62,8 +62,6 @@ ZoyLuo Map is an early-alpha, client-side Fabric minimap and full-screen world m
 
 ![ZoyLuo Map coordinates, waypoint groups, entity radar filters, and Fair Play feature visual / ZoyLuo Map 坐标、路径点分组、实体雷达筛选与公平模式功能视觉图](media/zoyluo-map-waypoints-radar-bilingual.webp)
 
-*The gallery images are feature visuals based on the current Alpha implementation, not unedited in-game screenshots. / 图库图片是基于当前 Alpha 实现的功能视觉图，并非未经处理的游戏实机截图。*
-
 ## Installation
 
 ### Requirements
@@ -107,21 +105,6 @@ Arrow actions run only during gameplay while no Screen is open, so they do not t
 - Cave views use chunk data that the Minecraft client has already received. They may reveal underground spaces inside those received chunks even if the player has not personally visited every space.
 - Coordinate teleport is disabled across dimensions, under Fair Play, while disconnected, with invalid coordinates, or when the live vanilla command tree does not expose an executable `/tp` route.
 - If a server's rules disallow radar or cave mapping, enable Fair Play before playing there.
-
-## Compatibility and known limitations
-
-| Area | 0.1.0 Alpha status |
-| --- | --- |
-| Minecraft | Targets Java Edition `1.21.3` only |
-| Windows and macOS | Target platforms; full physical-hardware matrix is unverified |
-| Linux | Unsupported and unverified for this release |
-| Multiplayer | Designed for client-side use on servers; real-server matrix is incomplete |
-| Sodium / Iris | Desired compatibility; not yet verified or claimed |
-| Mod Menu | Optional compile-time integration; installed/absent runtime matrix is incomplete |
-| Dedicated server | Server installation is not required by design; smoke verification is incomplete |
-| Performance | Bounded architecture is implemented; large explored-world benchmarks are incomplete |
-
-This Alpha does not include route navigation, map export, server-shared waypoints, region claiming, multiple visual themes, or complex skins. It is not a drop-in compatibility claim for any other map Mod.
 
 ## FAQ
 
