@@ -1,0 +1,66 @@
+# Gradle
+/.gradle/
+/build/
+/out/
+**/build/
+
+# Minecraft development runtime
+/run/
+/runs/
+/logs/
+/crash-reports/
+/saves/
+/screenshots/
+/resourcepacks/
+/shaderpacks/
+/config/
+/options.txt
+/servers.dat
+/usercache.json
+
+# Generated local map data and diagnostics
+/minecraft_map/
+/map-cache/
+/profiling/
+/debug/
+*.hprof
+hs_err_pid*
+replay_pid*
+
+# IDE and editor state
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.project
+.classpath
+.settings/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Temporary and backup files
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+
+# Release staging
+/release/
+/dist/
+
+# Internal design, release-process, and QA material
+/docs/
+/ARCHITECTURE.md
+/RELEASING.md
+/tools/

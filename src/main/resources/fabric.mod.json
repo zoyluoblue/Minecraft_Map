@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "minecraft_map",
+  "version": "${version}",
+  "name": "ZoyLuo Map / ZoyLuo 地图",
+  "description": "A local-first client-side minimap, world map, waypoint, and tracked-entity radar toolkit for Minecraft 1.21.3. / 面向 Minecraft 1.21.3 的本地优先纯客户端小地图、世界地图、路径点与追踪实体雷达工具。",
+  "authors": [
+    "ZoyLuo"
+  ],
+  "contact": {
+    "homepage": "https://github.com/zoyluoblue/Minecraft_Map",
+    "sources": "https://github.com/zoyluoblue/Minecraft_Map",
+    "issues": "https://github.com/zoyluoblue/Minecraft_Map/issues"
+  },
+  "license": "MIT",
+  "icon": "assets/minecraft_map/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.zoyluo.minecraftmap.MinecraftMapClient"
+    ],
+    "modmenu": [
+      "com.zoyluo.minecraftmap.integration.modmenu.MinecraftMapModMenu"
+    ]
+  },
+  "mixins": [
+    "minecraft_map.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "fabric-api": ">=0.114.1+1.21.3",
+    "minecraft": "1.21.3",
+    "java": ">=21"
+  },
+  "suggests": {
+    "modmenu": ">=12.0.1 <13.0.0"
+  },
+  "custom": {
+    "modmenu": {
+      "update_checker": true
+    }
+  }
+}

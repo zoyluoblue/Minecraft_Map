@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.zoyluo.minecraftmap.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ClientWorldDirtyMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

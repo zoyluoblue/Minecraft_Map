@@ -1,0 +1,51 @@
+import groovy.json.JsonSlurper
+
+def languageDirectory = file("src/main/resources/assets/minecraft_map/lang")
+
+tasks.register("verifyTranslations") {
+	group = "verification"
+	description = "Checks zh_cn/en_us syntax, parity, values, and placeholders."
+	inputs.dir(languageDirectory)
+
+	doLast {
+		def englishFile = new File(languageDirectory, "en_us.json")
+		def chineseFile = new File(languageDirectory, "zh_cn.json")
+		if (!englishFile.isFile() || !chineseFile.isFile()) {
+			throw new GradleException("Both en_us.json and zh_cn.json are required")
+		}
+
+		def english = new JsonSlurper().parse(englishFile) as Map
+		def chinese = new JsonSlurper().parse(chineseFile) as Map
+		def missingChinese = english.keySet() - chinese.keySet()
+		def missingEnglish = chinese.keySet() - english.keySet()
+		if (!missingChinese.isEmpty() || !missingEnglish.isEmpty()) {
+			throw new GradleException("Translation keys differ; missing zh_cn=${missingChinese}, missing en_us=${missingEnglish}")
+		}
+
+		[en_us: english, zh_cn: chinese].each { locale, translations ->
+			def invalid = translations.findAll { key, value -> !(value instanceof String) || value.trim().isEmpty() }.keySet()
+			if (!invalid.isEmpty()) {
+				throw new GradleException("${locale} has empty or non-string values: ${invalid}")
+			}
+		}
+
+		english.keySet().each { key ->
+			def englishPlaceholders = placeholderTypes(english[key])
+			def chinesePlaceholders = placeholderTypes(chinese[key])
+			if (englishPlaceholders != chinesePlaceholders) {
+				throw new GradleException("Placeholder mismatch for ${key}: en_us=${englishPlaceholders}, zh_cn=${chinesePlaceholders}")
+			}
+		}
+	}
+}
+
+def placeholderTypes(String value) {
+	def types = []
+	def matcher = value =~ /%(?:\\d+\\$)?([a-zA-Z])/
+	matcher.each { match -> types.add(match[1]) }
+	return types.sort()
+}
+
+tasks.named("check") {
+	dependsOn tasks.named("verifyTranslations")
+}

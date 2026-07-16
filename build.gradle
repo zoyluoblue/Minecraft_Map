@@ -1,0 +1,254 @@
+plugins {
+	id "fabric-loom" version "1.8.13"
+	id "maven-publish"
+}
+
+apply from: "gradle/verify-localization.gradle"
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+repositories {
+	maven {
+		name = "Fabric"
+		url = "https://maven.fabricmc.net/"
+	}
+	maven {
+		name = "TerraformersMC"
+		url = "https://maven.terraformersmc.com/releases/"
+	}
+	mavenCentral()
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+	modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+	if (providers.gradleProperty("withModMenu").orNull == "true") {
+		modLocalRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"
+	}
+}
+
+processResources {
+	inputs.property "version", project.version
+	filesMatching("fabric.mod.json") {
+		expand "version": inputs.properties.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 21
+}
+
+tasks.withType(org.gradle.api.tasks.bundling.AbstractArchiveTask).configureEach {
+	preserveFileTimestamps = false
+	reproducibleFileOrder = true
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}
+
+jar {
+	from("LICENSE") {
+		rename { "${it}_${project.base.archivesName.get()}" }
+	}
+}
+
+tasks.named("sourcesJar") {
+	from("LICENSE") {
+		rename { "${it}_${project.base.archivesName.get()}" }
+	}
+}
+
+sourceSets {
+	verification {
+		java.srcDir "src/verification/java"
+		resources.srcDir "src/verification/resources"
+		compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+		runtimeClasspath += output + compileClasspath
+	}
+}
+
+tasks.register("verifyCore", JavaExec) {
+	group = "verification"
+	description = "Runs dependency-free core verification scenarios."
+	dependsOn tasks.named("verificationClasses")
+	classpath = sourceSets.verification.runtimeClasspath
+	mainClass = "com.zoyluo.minecraftmap.verification.CoreVerificationMain"
+}
+
+tasks.register("verifyCapture", JavaExec) {
+	group = "verification"
+	description = "Runs capture, color, and LOD verification scenarios."
+	dependsOn tasks.named("verificationClasses")
+	classpath = sourceSets.verification.runtimeClasspath
+	mainClass = "com.zoyluo.minecraftmap.verification.CaptureVerificationMain"
+}
+
+tasks.register("verifyProfileData", JavaExec) {
+	group = "verification"
+	description = "Runs identity, config, profile catalog, and waypoint verification scenarios."
+	dependsOn tasks.named("verificationClasses")
+	classpath = sourceSets.verification.runtimeClasspath
+	mainClass = "com.zoyluo.minecraftmap.verification.ProfileDataVerificationMain"
+}
+
+tasks.register("verifySessionLogic", JavaExec) {
+	group = "verification"
+	description = "Runs session lifecycle, layer policy, death edge, and work-budget scenarios."
+	dependsOn tasks.named("verificationClasses")
+	classpath = sourceSets.verification.runtimeClasspath
+	mainClass = "com.zoyluo.minecraftmap.verification.SessionLogicVerificationMain"
+}
+
+tasks.named("check") {
+	dependsOn tasks.named("verifyCore")
+	dependsOn tasks.named("verifyCapture")
+	dependsOn tasks.named("verifyProfileData")
+	dependsOn tasks.named("verifySessionLogic")
+}
+
+tasks.register("writeReleaseChecksums") {
+	group = "distribution"
+	description = "Writes SHA-256 checksums for the remapped release and sources JARs."
+	dependsOn tasks.named("remapJar"), tasks.named("remapSourcesJar")
+	inputs.file(tasks.named("remapJar").flatMap { it.archiveFile })
+	inputs.file(tasks.named("remapSourcesJar").flatMap { it.archiveFile })
+	outputs.file(layout.buildDirectory.file("libs/SHA256SUMS.txt"))
+	doLast {
+		def artifacts = [
+			tasks.named("remapJar").get().archiveFile.get().asFile,
+			tasks.named("remapSourcesJar").get().archiveFile.get().asFile
+		].sort { it.name }
+		def lines = artifacts.collect { artifact ->
+			def digest = java.security.MessageDigest.getInstance("SHA-256")
+			artifact.withInputStream { input ->
+				byte[] buffer = new byte[1024 * 1024]
+				for (int read = input.read(buffer); read >= 0; read = input.read(buffer)) {
+					if (read > 0) {
+						digest.update(buffer, 0, read)
+					}
+				}
+			}
+			"${digest.digest().encodeHex()}  ${artifact.name}"
+		}
+		layout.buildDirectory.file("libs/SHA256SUMS.txt").get().asFile.text = lines.join("\n") + "\n"
+	}
+}
+
+def pythonExecutable = providers.gradleProperty("pythonExecutable").orElse("python3")
+
+tasks.register("verifyLocalizationSources", Exec) {
+	group = "verification"
+	description = "Checks locale parity, placeholders, and Java translation-key coverage."
+	inputs.file("scripts/verify_localization.py")
+	inputs.dir("src/main/java")
+	inputs.dir("src/main/resources/assets/minecraft_map/lang")
+	outputs.upToDateWhen { false }
+	doFirst {
+		commandLine(pythonExecutable.get(), file("scripts/verify_localization.py"))
+	}
+}
+
+tasks.named("check") {
+	dependsOn tasks.named("verifyLocalizationSources")
+}
+
+tasks.register("verifyOptionalDependencies") {
+	group = "verification"
+	description = "Verifies the pinned compile-only Mod Menu artifact and its MIT license."
+	def expectedVersion = project.modmenu_version.toString()
+	def expectedSha256 = "9dc371fac5aa9911169ce53bb8191a84825ece2f0d250bef7e123bf4bf66be63"
+	inputs.property("modmenuVersion", expectedVersion)
+	inputs.property("modmenuSha256", expectedSha256)
+	doLast {
+		def artifacts = configurations.modCompileClasspath.resolvedConfiguration.resolvedArtifacts.findAll {
+			it.moduleVersion.id.group == "com.terraformersmc"
+					&& it.moduleVersion.id.name == "modmenu"
+					&& it.moduleVersion.id.version == expectedVersion
+					&& it.classifier == null
+		}
+		if (artifacts.size() != 1) {
+			throw new GradleException("Expected exactly one pinned Mod Menu ${expectedVersion} artifact, found ${artifacts.size()}")
+		}
+		def artifact = artifacts.iterator().next().file
+		def digest = java.security.MessageDigest.getInstance("SHA-256")
+		artifact.withInputStream { input ->
+			byte[] buffer = new byte[1024 * 1024]
+			for (int read = input.read(buffer); read >= 0; read = input.read(buffer)) {
+				if (read > 0) {
+					digest.update(buffer, 0, read)
+				}
+			}
+		}
+		def actualSha256 = digest.digest().encodeHex().toString()
+		if (actualSha256 != expectedSha256) {
+			throw new GradleException("Mod Menu ${expectedVersion} SHA-256 mismatch: ${actualSha256}")
+		}
+		def archive = new java.util.zip.ZipFile(artifact)
+		try {
+			def metadataEntry = archive.getEntry("fabric.mod.json")
+			def licenseEntry = archive.getEntry("LICENSE")
+			if (metadataEntry == null || licenseEntry == null) {
+				throw new GradleException("Mod Menu artifact is missing fabric.mod.json or LICENSE")
+			}
+			def metadata = new groovy.json.JsonSlurper().parse(archive.getInputStream(metadataEntry)) as Map
+			def licenseText = archive.getInputStream(licenseEntry).getText("UTF-8")
+			if (metadata.id != "modmenu" || metadata.version != expectedVersion || metadata.license != "MIT"
+					|| !licenseText.contains("MIT License")) {
+				throw new GradleException("Mod Menu metadata/license does not match the approved MIT dependency")
+			}
+		} finally {
+			archive.close()
+		}
+	}
+}
+
+tasks.named("check") {
+	dependsOn tasks.named("verifyOptionalDependencies")
+}
+
+tasks.register("verifyReleaseArtifact", Exec) {
+	group = "verification"
+	description = "Inspects the remapped JAR, sources JAR, metadata, resources, and checksums."
+	dependsOn tasks.named("build"), tasks.named("writeReleaseChecksums")
+	inputs.file("scripts/verify_release_artifact.py")
+	inputs.file(tasks.named("remapJar").flatMap { it.archiveFile })
+	inputs.file(tasks.named("remapSourcesJar").flatMap { it.archiveFile })
+	inputs.file(layout.buildDirectory.file("libs/SHA256SUMS.txt"))
+	outputs.upToDateWhen { false }
+	doFirst {
+		commandLine(
+			pythonExecutable.get(),
+			file("scripts/verify_release_artifact.py"),
+			tasks.named("remapJar").get().archiveFile.get().asFile,
+			"--sources", tasks.named("remapSourcesJar").get().archiveFile.get().asFile,
+			"--checksum", layout.buildDirectory.file("libs/SHA256SUMS.txt").get().asFile
+		)
+	}
+}
+
+tasks.register("releaseBundle") {
+	group = "distribution"
+	description = "Builds the verified JARs and their checksum manifest."
+	dependsOn tasks.named("verifyReleaseArtifact")
+}
+
+publishing {
+	publications {
+		create("mavenJava", MavenPublication) {
+			artifactId = project.archives_base_name
+			from components.java
+		}
+	}
+}
