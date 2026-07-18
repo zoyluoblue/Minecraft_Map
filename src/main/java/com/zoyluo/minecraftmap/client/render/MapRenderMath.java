@@ -107,6 +107,12 @@ public final class MapRenderMath {
         return normalizeDegrees(180.0D + playerYawDegrees);
     }
 
+    /** Rotation for a heading glyph after the map itself has been rotated in screen space. */
+    public static double mapAlignedArrowRotationDegrees(double entityYawDegrees, double mapRotationDegrees) {
+        requireFinite(mapRotationDegrees, "mapRotationDegrees");
+        return normalizeDegrees(northFixedArrowRotationDegrees(entityYawDegrees) + mapRotationDegrees);
+    }
+
     /**
      * Returns a same-parity square large enough to cover every rotation of the visible square.
      * Matching parity keeps the overscanned square and visible square on the same pixel center.

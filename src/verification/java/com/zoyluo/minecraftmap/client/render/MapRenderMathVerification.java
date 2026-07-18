@@ -1,5 +1,7 @@
 package com.zoyluo.minecraftmap.client.render;
 
+import com.zoyluo.minecraftmap.radar.RadarCategory;
+
 /** Deterministic checks for map scale, yaw conversion, and rotated-square sampling. */
 public final class MapRenderMathVerification {
     private static final double EPSILON = 1.0E-9D;
@@ -14,6 +16,7 @@ public final class MapRenderMathVerification {
         verifyMinecraftYawConversion();
         verifySquareRotationOverscan();
         verifyCompactPlayerMarker();
+        verifySharedRadarMarkerVocabulary();
     }
 
     private static void verifyWorldMapDiameterLimit() {
@@ -154,6 +157,56 @@ public final class MapRenderMathVerification {
                 "player marker width stays at the approved compact size");
         expect(PlayerMarkerRenderer.outlineHeight() == 3,
                 "player marker height stays at the approved compact size");
+    }
+
+    private static void verifySharedRadarMarkerVocabulary() {
+        expect(RadarMarkerRenderer.glyphKind(RadarCategory.SELF)
+                        == RadarMarkerRenderer.GlyphKind.PLAYER_TRIANGLE,
+                "the local player uses the shared triangle");
+        expect(RadarMarkerRenderer.glyphKind(RadarCategory.PLAYER)
+                        == RadarMarkerRenderer.GlyphKind.PLAYER_TRIANGLE,
+                "other players use the shared triangle");
+        for (RadarCategory category : new RadarCategory[]{
+                RadarCategory.FRIENDLY,
+                RadarCategory.NEUTRAL,
+                RadarCategory.HOSTILE,
+                RadarCategory.UNKNOWN
+        }) {
+            expect(RadarMarkerRenderer.glyphKind(category) == RadarMarkerRenderer.GlyphKind.ENTITY_DOT,
+                    category + " remains a compact entity dot");
+        }
+        expect(RadarCategory.PLAYER.argb() == 0xFF4A90FF,
+                "other-player triangles retain the approved blue color");
+
+        for (double viewerYaw : new double[]{0.0D, 90.0D, 180.0D, -90.0D, 37.5D}) {
+            double mapRotation = MapRenderMath.playerUpMapRotationDegrees(viewerYaw);
+            expectClose(
+                    RadarMarkerRenderer.playerRotationDegrees((float) viewerYaw, mapRotation),
+                    0.0D,
+                    "a player-up map keeps the local heading triangle upright at yaw " + viewerYaw
+            );
+            for (float entityYaw : new float[]{0.0F, 90.0F, 180.0F, -90.0F, 27.5F}) {
+                double radians = Math.toRadians(entityYaw);
+                MapRenderMath.Point worldHeading = new MapRenderMath.Point(
+                        -Math.sin(radians),
+                        Math.cos(radians)
+                );
+                MapRenderMath.Point expected = MapRenderMath.rotateScreenOffset(
+                        worldHeading.x(),
+                        worldHeading.y(),
+                        mapRotation
+                );
+                MapRenderMath.Point rendered = MapRenderMath.rotateScreenOffset(
+                        0.0D,
+                        -1.0D,
+                        RadarMarkerRenderer.playerRotationDegrees(entityYaw, mapRotation)
+                );
+                expectClose(rendered.x(), expected.x(),
+                        "other-player triangle preserves heading X after map rotation");
+                expectClose(rendered.y(), expected.y(),
+                        "other-player triangle preserves heading Y after map rotation");
+            }
+        }
     }
 
     private static void expectClose(double actual, double expected, String message) {

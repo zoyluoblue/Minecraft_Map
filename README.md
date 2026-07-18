@@ -6,7 +6,7 @@
 
 ZoyLuo Map is an early-alpha, client-side Fabric minimap and full-screen world map for Minecraft Java Edition 1.21.3. It stores explored terrain, waypoints, profiles, and settings on your device, and adds filtered live entity radar, automatic cave views, and per-server Fair Play controls without requiring server installation by design.
 
-> **0.1.0 Alpha:** This is a public preview, not a verified stable release. Automated source and artifact checks pass, but Windows/macOS, multiplayer, Sodium/Iris, dedicated-server behavior, permission-server teleport, the complete bilingual visual matrix, and large-scale performance still require real-world verification.
+> **0.1.1 Alpha:** This is a public preview, not a verified stable release. Automated source and artifact checks pass, but Windows/macOS, multiplayer, Sodium/Iris, dedicated-server behavior, permission-server teleport, the complete bilingual visual matrix, and large-scale performance still require real-world verification.
 
 ## Quick facts
 
@@ -22,7 +22,7 @@ ZoyLuo Map is an early-alpha, client-side Fabric minimap and full-screen world m
 | Release channel | Alpha / early preview |
 | License | MIT |
 
-## Features in 0.1.0 Alpha
+## Features in 0.1.1 Alpha
 
 ### Minimap and world map
 
@@ -42,6 +42,7 @@ ZoyLuo Map is an early-alpha, client-side Fabric minimap and full-screen world m
 ### Tracked-entity radar
 
 - Shows client-tracked living entities within the configured range.
+- Uses the same compact directional triangle for the local player and other players; other players remain blue, while non-player living entities retain compact category-colored markers.
 - Supports searchable category and EntityType selection, including registered living types added by other Mods.
 - Item drops, arrows, minecarts, boats, offline positions, health, ownership details, and movement history are excluded.
 
@@ -76,7 +77,7 @@ ZoyLuo Map is an early-alpha, client-side Fabric minimap and full-screen world m
 
 1. Install Fabric Loader for Minecraft `1.21.3`.
 2. Install the matching Fabric API release.
-3. Download the ZoyLuo Map `0.1.0` Alpha JAR from [Modrinth](https://modrinth.com/mod/zoyluo-map) or [GitHub Releases](https://github.com/zoyluoblue/Minecraft_Map/releases).
+3. Download the ZoyLuo Map `0.1.1` Alpha JAR from [Modrinth](https://modrinth.com/mod/zoyluo-map) or [GitHub Releases](https://github.com/zoyluoblue/Minecraft_Map/releases).
 4. Place both JARs in the client's `mods` folder.
 5. Start Minecraft and use `M`, `Left Alt/Option + M`, or `B`.
 
@@ -152,9 +153,9 @@ No. Waypoints remain local to the current installation and are not automatically
 
 Compatibility has not yet been verified for this Alpha. Windows and macOS are target platforms; Sodium and Iris are desired integrations; Linux is currently unsupported and unverified.
 
-### Is 0.1.0 a stable release?
+### Is 0.1.1 a stable release?
 
-No. Version `0.1.0` is an Alpha preview. The documented `1.0.0` compatibility, UI, server, and performance gates remain incomplete.
+No. Version `0.1.1` is an Alpha preview. The documented `1.0.0` compatibility, UI, server, and performance gates remain incomplete.
 
 ## Build and verification
 

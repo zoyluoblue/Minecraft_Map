@@ -272,8 +272,7 @@ public final class MapHudRenderer implements AutoCloseable {
                     continue;
                 }
             }
-            context.fill(pointX - 2, pointY - 2, pointX + 3, pointY + 3, 0xB0000000);
-            context.fill(pointX - 1, pointY - 1, pointX + 2, pointY + 2, point.category().argb());
+            RadarMarkerRenderer.draw(context, pointX, pointY, point, mapRotation, 0xB0000000);
         }
     }
 
@@ -329,9 +328,10 @@ public final class MapHudRenderer implements AutoCloseable {
     }
 
     private static void drawSelfMarker(DrawContext context, HudMapState state, int centerX, int centerY) {
-        double rotation = state.rotateWithPlayer()
-                ? 0.0D
-                : MapRenderMath.northFixedArrowRotationDegrees(state.playerYaw());
+        double mapRotation = state.rotateWithPlayer()
+                ? MapRenderMath.playerUpMapRotationDegrees(state.playerYaw())
+                : 0.0D;
+        double rotation = MapRenderMath.mapAlignedArrowRotationDegrees(state.playerYaw(), mapRotation);
         PlayerMarkerRenderer.draw(context, centerX, centerY, rotation);
     }
 

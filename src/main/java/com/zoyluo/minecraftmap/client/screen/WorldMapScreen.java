@@ -3,6 +3,7 @@ package com.zoyluo.minecraftmap.client.screen;
 import com.zoyluo.minecraftmap.client.render.MapTextureCanvas;
 import com.zoyluo.minecraftmap.client.render.MapRenderMath;
 import com.zoyluo.minecraftmap.client.render.PlayerMarkerRenderer;
+import com.zoyluo.minecraftmap.client.render.RadarMarkerRenderer;
 import com.zoyluo.minecraftmap.client.render.WaypointMarkerRenderer;
 import com.zoyluo.minecraftmap.client.ui.MapUiController;
 import com.zoyluo.minecraftmap.client.ui.MapUiModel;
@@ -102,7 +103,6 @@ public final class WorldMapScreen extends Screen {
     private long activeLayerOperationId;
     private long activeWaypointOperationId;
     private PendingWaypointUiAction pendingWaypointUiAction = PendingWaypointUiAction.NONE;
-    private HoverCache hoverCache;
     private VerticalZoomWidget zoomControl;
     private boolean lastRecoveryRequired;
 
@@ -1134,7 +1134,6 @@ public final class WorldMapScreen extends Screen {
         renderWaypointMarkers(context);
         renderPlayerMarker(context);
         context.disableScissor();
-        renderHoverDetails(context);
     }
 
     private void rebuildCanvasIfNeeded() {
@@ -1168,9 +1167,7 @@ public final class WorldMapScreen extends Screen {
             }
             int x = mapPixelX(point.x());
             int y = mapPixelY(point.z());
-            int color = point.category().argb();
-            context.fill(x - 2, y - 2, x + 3, y + 3, 0xFF11151B);
-            context.fill(x - 1, y - 1, x + 2, y + 2, color);
+            RadarMarkerRenderer.draw(context, x, y, point, 0.0D, 0xFF11151B);
         }
     }
 
@@ -1207,65 +1204,6 @@ public final class WorldMapScreen extends Screen {
                 mapPixelY(view.playerZ()),
                 MapRenderMath.northFixedArrowRotationDegrees(view.playerYaw())
         );
-    }
-
-    private void renderHoverDetails(DrawContext context) {
-        if (overlay != Overlay.NONE) {
-            return;
-        }
-        double mouseX = client == null ? -1 : client.mouse.getX() * width / client.getWindow().getWidth();
-        double mouseY = client == null ? -1 : client.mouse.getY() * height / client.getWindow().getHeight();
-        if (zoomControl != null && zoomControl.isMouseOver(mouseX, mouseY)) {
-            return;
-        }
-        if (!layout.mapContains(mouseX, mouseY)) {
-            return;
-        }
-        double[] world = worldAt(mouseX, mouseY);
-        int blockX = floorToInt(world[0]);
-        int blockZ = floorToInt(world[1]);
-        if (hoverCache == null || !hoverCache.matches(view.dimensionId(), view.layer(), blockX, blockZ)) {
-            MapUiModel.TerrainDetails details;
-            try {
-                details = controller.terrainAt(view.dimensionId(), view.layer(), blockX, blockZ);
-            } catch (RuntimeException exception) {
-                details = new MapUiModel.TerrainDetails(
-                        MapUiModel.Status.ERROR,
-                        blockX,
-                        blockZ,
-                        0,
-                        "minecraft:unknown",
-                        "minecraft:air",
-                        Optional.of(MapUiModel.Message.of("screen.minecraft_map.error.terrain_query"))
-                );
-            }
-            hoverCache = new HoverCache(view.dimensionId(), view.layer(), blockX, blockZ, details);
-        }
-
-        MapUiModel.TerrainDetails details = hoverCache.details();
-        int panelWidth = Math.min(260, Math.max(180, layout.mapWidth() - 16));
-        int panelHeight = details.status() == MapUiModel.Status.READY ? 48 : 28;
-        int left = clamp((int) mouseX + 12, layout.mapLeft() + 6, layout.mapRight() - panelWidth - 6);
-        int top = clamp((int) mouseY + 12, layout.mapTop() + 6, layout.mapBottom() - panelHeight - 6);
-        MapUiTheme.panel(context, left, top, left + panelWidth, top + panelHeight);
-        context.drawText(textRenderer,
-                view.privacyMode()
-                        ? Text.translatable("screen.minecraft_map.privacy.coordinates_hidden")
-                        : Text.translatable("screen.minecraft_map.terrain.coordinates", details.blockX(), details.blockZ()),
-                left + 7, top + 6, MapUiTheme.TEXT_PRIMARY, false);
-        if (details.status() == MapUiModel.Status.READY) {
-            context.drawText(textRenderer,
-                    view.privacyMode()
-                            ? Text.translatable("screen.minecraft_map.terrain.details_private", details.biomeId(), details.blockId())
-                            : Text.translatable("screen.minecraft_map.terrain.details", details.height(), details.biomeId(), details.blockId()),
-                    left + 7, top + 18, MapUiTheme.TEXT_SECONDARY, false);
-            context.drawText(textRenderer,
-                    Text.translatable("screen.minecraft_map.world_map.zoom_hint"),
-                    left + 7, top + 32, MapUiTheme.TEXT_MUTED, false);
-        } else {
-            Text status = details.message().map(MapUiTexts::message).orElseGet(() -> MapUiTexts.status(details.status()));
-            context.drawText(textRenderer, status, left + 7, top + 18, MapUiTheme.statusColor(details.status()), false);
-        }
     }
 
     private void renderWaypointDrawer(DrawContext context) {
@@ -1541,7 +1479,6 @@ public final class WorldMapScreen extends Screen {
             viewport = next.viewport();
             viewportInitialized = true;
             canvasDirty = true;
-            hoverCache = null;
             constrainViewportToCanvas();
         }
         selectedWaypoints.removeIf(id -> !waypointById.containsKey(id));
@@ -1666,7 +1603,6 @@ public final class WorldMapScreen extends Screen {
         }
         viewport = new MapUiModel.Viewport(viewport.centerX(), viewport.centerZ(), maximum);
         canvasDirty = true;
-        hoverCache = null;
         if (zoomControl != null) {
             zoomControl.sync(viewport.blocksPerPixel(), maximum);
         }
@@ -1714,7 +1650,6 @@ public final class WorldMapScreen extends Screen {
 
     private void viewportChanged() {
         canvasDirty = true;
-        hoverCache = null;
         if (zoomControl != null) {
             zoomControl.sync(viewport.blocksPerPixel(), maximumViewportBlocksPerPixel());
         }
@@ -1768,7 +1703,6 @@ public final class WorldMapScreen extends Screen {
         constrainViewportToCanvas();
         viewportInitialized = true;
         canvasDirty = true;
-        hoverCache = null;
         selectedWaypoints.clear();
         waypointScroll = 0;
         rebuildWidgets();
@@ -1822,7 +1756,6 @@ public final class WorldMapScreen extends Screen {
         constrainViewportToCanvas();
         viewportInitialized = true;
         canvasDirty = true;
-        hoverCache = null;
         rebuildWidgets();
     }
 
@@ -3084,18 +3017,6 @@ public final class WorldMapScreen extends Screen {
     }
 
     private record ContextMenuState(int screenX, int screenY, double worldX, double worldZ) {
-    }
-
-    private record HoverCache(
-            String dimensionId,
-            MapLayer layer,
-            int blockX,
-            int blockZ,
-            MapUiModel.TerrainDetails details
-    ) {
-        private boolean matches(String dimension, MapLayer currentLayer, int x, int z) {
-            return dimensionId.equals(dimension) && layer.equals(currentLayer) && blockX == x && blockZ == z;
-        }
     }
 
     private record CanvasProjection(double left, double top, double scale) {

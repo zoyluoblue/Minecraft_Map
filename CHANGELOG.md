@@ -8,6 +8,74 @@ The project follows [Semantic Versioning](https://semver.org/). / 本项目遵�
 
 No changes yet. / 暂无变更。
 
+## [0.1.1] - 2026-07-18 / [0.1.1] - 2026-07-18
+
+### English
+
+#### Added
+
+- No new gameplay features were added in this patch.
+
+#### Changed
+
+- Streamlined the bilingual public README and documented how to use and rebind every default map shortcut.
+
+#### Fixed
+
+- Other players now use the same compact directional triangle as the local player across the minimap, full-screen map, and settings preview. Other players remain blue; animals and monsters retain their compact category-colored markers.
+- Removed the cursor-following terrain and control-hint card from the full-screen map so it no longer covers explored terrain. The zoom rail tooltip, wheel zoom, drag pan, and right-click actions remain available.
+
+#### Performance
+
+- Moving the pointer across the full-screen map no longer triggers terrain-detail lookups for the removed hover card. No large-world benchmark claims changed.
+
+#### Compatibility
+
+- Compatibility remains Minecraft Java Edition `1.21.3`, Fabric Loader `>=0.18.4`, Fabric API `>=0.114.1+1.21.3`, Java `>=21`, and optional Mod Menu `>=12.0.1 <13.0.0`.
+
+#### Migration
+
+- This is a drop-in client update with no registry, network protocol, configuration Schema, waypoint, profile, or map-cache format changes. Backups remain recommended for every pre-`1.0.0` Alpha update.
+
+#### Known issues
+
+- `0.1.1` remains an Alpha preview, not a verified stable release.
+- Windows/macOS physical hardware, multiplayer, Sodium/Iris, Mod Menu installed/absent, dedicated-server smoke, real permission-server teleport, the complete bilingual visual matrix, and large explored-world performance remain incompletely verified.
+- Linux remains unsupported and unverified.
+
+### 简体中文
+
+#### 新增
+
+- 此补丁未增加新玩法功能。
+
+#### 变更
+
+- 精简双语公开 README，并补充全部默认地图快捷键的使用与重绑方法。
+
+#### 修复
+
+- 小地图、全屏地图和设置预览中的其他玩家现在与自己统一使用紧凑的方向三角形。其他玩家保持蓝色；动物和怪物继续使用紧凑的分类色标记。
+- 移除全屏地图中跟随鼠标的地形与操作提示卡，不再遮挡已探索地形；右侧缩放轨 tooltip、滚轮缩放、拖动平移及右键操作仍然保留。
+
+#### 性能
+
+- 鼠标划过全屏地图时，不再为已移除的提示卡查询地形详情；大规模世界性能基准结论不变。
+
+#### 兼容性
+
+- 兼容范围保持为 Minecraft Java Edition `1.21.3`、Fabric Loader `>=0.18.4`、Fabric API `>=0.114.1+1.21.3`、Java `>=21`，以及可选 Mod Menu `>=12.0.1 <13.0.0`。
+
+#### 迁移
+
+- 本次为可直接替换的客户端更新，不修改 registry、网络协议、配置 Schema、路径点、档案或地图缓存格式。每次升级 `1.0.0` 前 Alpha 版本仍建议先备份。
+
+#### 已知问题
+
+- `0.1.1` 仍是 Alpha 预览，不是已经验证的稳定版本。
+- Windows/macOS 真实硬件、多人服务器、Sodium/Iris、安装/未安装 Mod Menu、独立服务端 smoke、真实权限服务器传送、完整双语视觉矩阵及大规模已探索世界性能仍未完成充分验证。
+- Linux 仍不支持且未验证。
+
 ## [0.1.0] - 2026-07-16 / [0.1.0] - 2026-07-16
 
 ### English
@@ -98,5 +166,6 @@ No changes yet. / 暂无变更。
 - 此版本不支持且未验证 Linux。
 - 洞穴视图只使用客户端已经接收的区块数据，但仍可能显示这些区块内的地下空间。
 
-[Unreleased]: https://github.com/zoyluoblue/Minecraft_Map/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/zoyluoblue/Minecraft_Map/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/zoyluoblue/Minecraft_Map/releases/tag/v0.1.1
 [0.1.0]: https://github.com/zoyluoblue/Minecraft_Map/releases/tag/v0.1.0

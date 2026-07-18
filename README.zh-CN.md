@@ -6,7 +6,7 @@
 
 ZoyLuo Map 是面向 Minecraft Java Edition 1.21.3 的早期 Alpha 纯客户端 Fabric 小地图与全屏世界地图。已探索地形、路径点、地图档案和设置保存在玩家本机，并提供可筛选的实时实体雷达、自动洞穴视图及按服务器启用的公平模式；服务器按设计无需安装本 Mod。
 
-> **0.1.0 Alpha：** 这是公开预览版，不是已经验证的稳定版本。源码与制品自动检查已通过，但 Windows/macOS、多人服务器、Sodium/Iris、独立服务端行为、权限服务器传送、完整双语视觉矩阵及大规模性能仍需真实环境验证。
+> **0.1.1 Alpha：** 这是公开预览版，不是已经验证的稳定版本。源码与制品自动检查已通过，但 Windows/macOS、多人服务器、Sodium/Iris、独立服务端行为、权限服务器传送、完整双语视觉矩阵及大规模性能仍需真实环境验证。
 
 ## 快速信息
 
@@ -22,7 +22,7 @@ ZoyLuo Map 是面向 Minecraft Java Edition 1.21.3 的早期 Alpha 纯客户端 
 | 发布通道 | Alpha / 早期预览 |
 | 许可证 | MIT |
 
-## 0.1.0 Alpha 功能
+## 0.1.1 Alpha 功能
 
 ### 小地图与世界地图
 
@@ -42,6 +42,7 @@ ZoyLuo Map 是面向 Minecraft Java Edition 1.21.3 的早期 Alpha 纯客户端 
 ### 追踪实体雷达
 
 - 在已配置范围内显示客户端正在追踪的活体实体。
+- 自己与其他玩家统一使用紧凑的方向三角形；其他玩家保持蓝色，非玩家活体仍使用紧凑的分类色标记。
 - 支持按大类与 EntityType 搜索和勾选，也可包含其他 Mod 正确注册的活体类型。
 - 掉落物、箭矢、矿车、船、离线位置、生命值、归属信息及移动历史不进入雷达。
 
@@ -76,7 +77,7 @@ ZoyLuo Map 是面向 Minecraft Java Edition 1.21.3 的早期 Alpha 纯客户端 
 
 1. 为 Minecraft `1.21.3` 安装 Fabric Loader。
 2. 安装对应版本的 Fabric API。
-3. 从 [Modrinth](https://modrinth.com/mod/zoyluo-map) 或 [GitHub Releases](https://github.com/zoyluoblue/Minecraft_Map/releases) 下载 ZoyLuo Map `0.1.0` Alpha JAR。
+3. 从 [Modrinth](https://modrinth.com/mod/zoyluo-map) 或 [GitHub Releases](https://github.com/zoyluoblue/Minecraft_Map/releases) 下载 ZoyLuo Map `0.1.1` Alpha JAR。
 4. 将本 Mod 与 Fabric API JAR 放入客户端的 `mods` 文件夹。
 5. 启动 Minecraft，并使用 `M`、`Left Alt/Option + M` 或 `B`。
 
@@ -152,9 +153,9 @@ Fabric API 是必需依赖。Mod Menu 为可选项，只增加一个集成入口
 
 此 Alpha 尚未完成兼容性验证。Windows 与 macOS 是目标平台，Sodium 与 Iris 是期望集成；Linux 当前不支持且未验证。
 
-### 0.1.0 是稳定版本吗？
+### 0.1.1 是稳定版本吗？
 
-不是。版本 `0.1.0` 是 Alpha 预览；文档规定的 `1.0.0` 兼容性、UI、服务器和性能门禁仍未完成。
+不是。版本 `0.1.1` 是 Alpha 预览；文档规定的 `1.0.0` 兼容性、UI、服务器和性能门禁仍未完成。
 
 ## 构建与验证
 

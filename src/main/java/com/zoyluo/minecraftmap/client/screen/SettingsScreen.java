@@ -3,6 +3,7 @@ package com.zoyluo.minecraftmap.client.screen;
 import com.zoyluo.minecraftmap.client.render.MapRenderMath;
 import com.zoyluo.minecraftmap.client.render.MapTextureCanvas;
 import com.zoyluo.minecraftmap.client.render.PlayerMarkerRenderer;
+import com.zoyluo.minecraftmap.client.render.RadarMarkerRenderer;
 import com.zoyluo.minecraftmap.client.ui.MapUiController;
 import com.zoyluo.minecraftmap.client.ui.MapUiModel;
 import com.zoyluo.minecraftmap.client.ui.MapUiTexts;
@@ -1221,28 +1222,35 @@ public final class SettingsScreen extends Screen {
         MapUiModel.WorldMapView map = view.preview().map();
         double blockScaleX = view.preview().blocksPerPixel() * previewCanvas.textureWidth() / preview.width();
         double blockScaleY = view.preview().blocksPerPixel() * previewCanvas.textureHeight() / preview.height();
+        double mapRotation = previewMapRotationDegrees();
         for (RadarPoint point : map.radarPoints()) {
             if (point.category() == RadarCategory.SELF) {
                 continue;
             }
             int x = (int) Math.round(preview.centerX() + (point.x() - map.viewport().centerX()) / blockScaleX);
             int y = (int) Math.round(preview.centerY() + (point.z() - map.viewport().centerZ()) / blockScaleY);
-            int radius = 1;
-            context.fill(x - radius, y - radius, x + radius + 1, y + radius + 1, point.category().argb());
+            RadarMarkerRenderer.draw(context, x, y, point, mapRotation, 0xB0000000);
         }
     }
 
     private void drawPreviewPlayerMarker(DrawContext context, PreviewRect preview) {
+        double rotation = MapRenderMath.mapAlignedArrowRotationDegrees(
+                view.preview().map().playerYaw(),
+                previewMapRotationDegrees()
+        );
+        PlayerMarkerRenderer.draw(context, (int) preview.centerX(), (int) preview.centerY(), rotation);
+    }
+
+    private double previewMapRotationDegrees() {
         MapUiModel.SettingValue orientation = draft.value(
                 "minimap.orientation",
                 new MapUiModel.ChoiceValue("north_fixed")
         );
         boolean playerRotated = orientation instanceof MapUiModel.ChoiceValue choice
                 && "player_rotated".equals(choice.id());
-        double rotation = playerRotated
-                ? 0.0D
-                : MapRenderMath.northFixedArrowRotationDegrees(view.preview().map().playerYaw());
-        PlayerMarkerRenderer.draw(context, (int) preview.centerX(), (int) preview.centerY(), rotation);
+        return playerRotated
+                ? MapRenderMath.playerUpMapRotationDegrees(view.preview().map().playerYaw())
+                : 0.0D;
     }
 
     private void renderCircularPreviewMask(DrawContext context, PreviewRect preview) {

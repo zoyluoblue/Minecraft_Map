@@ -17,6 +17,17 @@ public final class PlayerMarkerRenderer {
      * over snow, water, and unexplored terrain without introducing a texture allocation.
      */
     public static void draw(DrawContext context, int centerX, int centerY, double clockwiseDegrees) {
+        draw(context, centerX, centerY, clockwiseDegrees, FILL);
+    }
+
+    /** Draws the shared player triangle with a surface-specific player color. */
+    public static void draw(
+            DrawContext context,
+            int centerX,
+            int centerY,
+            double clockwiseDegrees,
+            int fillColor
+    ) {
         context.getMatrices().push();
         context.getMatrices().translate(centerX, centerY, 0.0F);
         if (clockwiseDegrees != 0.0D) {
@@ -24,7 +35,7 @@ public final class PlayerMarkerRenderer {
         }
 
         drawTriangleRows(context, OUTLINE, OUTLINE_HALF_WIDTHS, OUTLINE_TOP);
-        drawTriangleRows(context, FILL, FILL_HALF_WIDTHS, FILL_TOP);
+        drawTriangleRows(context, fillColor, FILL_HALF_WIDTHS, FILL_TOP);
         context.getMatrices().pop();
     }
 
