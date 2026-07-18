@@ -95,7 +95,15 @@ All seven actions are globally rebindable in ZoyLuo Map settings. Exact duplicat
 | Windows / macOS | `Up` / `Down` | Zoom minimap content in / out within `0.25..16` |
 | Windows / macOS | `Left` / `Right` | Enlarge / shrink the minimap frame within `64..256` pixels |
 
-Arrow actions run only during gameplay while no Screen is open, so they do not take over chat or menu navigation. Text fields suppress map shortcuts while focused. Each action provides **Default** and **Modify** controls.
+### How to use the shortcuts
+
+1. **Open the full-screen map:** press `M` during gameplay. Press `M` again or `Esc` to close it. On the map, use the mouse wheel to zoom, hold the left mouse button and drag to pan, right-click a location for map actions, and press `Home` to return to the player.
+2. **Open map settings:** hold `Left Alt` and press `M` on Windows, or hold `Left Option` and press `M` on macOS. The modifier chord takes priority over plain `M`, so it opens settings without also opening the full-screen map.
+3. **Manage coordinates and waypoints:** press `B` to open Coordinates & Waypoints. Press `B` again or `Esc` to close it.
+4. **Adjust the minimap:** while playing with no menu open, tap `Up` or `Down` to change map zoom, and tap `Left` or `Right` to change the minimap frame size. Each fresh press applies one bounded step; release and press again for another step.
+5. **Change a binding:** open **Map Settings → Controls**, choose **Modify**, press the new key or chord, then use **Apply** or **Done** to save. **Default** restores only that action's default binding.
+
+Map shortcuts are temporarily disabled while a text field is focused or a new shortcut is being captured. Exact duplicate bindings are rejected; possible conflicts with Minecraft or another Mod are warned without silently replacing the user's binding.
 
 ## Data, privacy, and server rules
 
